@@ -1,0 +1,20 @@
+{
+ "name": "Robot arm",
+ "box": [260, 300],
+ "base": [108, 246],
+ "l1": 118,
+ "l2": 98,
+ "w1": 30,
+ "w2": 24,
+ "rest": [-114, -10],
+ "lean": {"max": 80, "share": 0.5},
+ "clear": 24,
+ "nod": 16,
+ "joints": {"shoulder": 23, "elbow": 18, "pin": 0.36},
+ "plate": [[40, 298], [176, 298], [176, 288], [168, 280], [48, 280], [40, 288]],
+ "column": [[76, 281], [140, 281], [130, 246], [86, 246]],
+ "colors": {"link": "#F5922F", "linkDark": "#D9741A", "joint": "#4A5468", "pin": "#C9D2DC", "plate": "#5B6680", "column": "#4A5468", "laser": "#C9D2DC", "nozzle": "#9AA6B5", "tipOn": "#FF2E4D", "tipOff": "#6B7280", "dot": "#FF2E4D", "core": "#FFFFFF", "bubble": "#FFF3DC", "ink": "#1C1C1C"},
+ "laser": {"len": 56, "back": 6, "body": 36, "w": 24, "nozzle": 12, "tip": 7},
+ "dot": {"glow": [[20, 0.16], [13, 0.34], [8, 1]], "core": 3.5},
+ "bubble": {"size": 30, "line": 1.24, "wrap": 300, "padX": 20, "padY": 13, "radius": 16, "gap": 36, "back": 0.35, "tail": 12, "clear": 34}
+}

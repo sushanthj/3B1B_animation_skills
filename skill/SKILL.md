@@ -47,6 +47,7 @@ Claude can copy and adapt these starter files instead of writing from scratch:
 - [templates/style.py](templates/style.py) -- shared color palette and helper functions for any project
 - [templates/equation_explainer.py](templates/equation_explainer.py) -- dim-and-reveal equation scene template
 - [templates/paper_explainer.py](templates/paper_explainer.py) -- 5-section paper explainer scaffold
+- [templates/robot_arm/](templates/robot_arm/) -- `Arm`, a robot arm presenter that speaks and points (copy all three files next to the scene)
 
 ## Quick Start
 
@@ -81,6 +82,7 @@ Load the relevant rule file for the task at hand. Claude should read only what i
 - [rules/graphs-plots.md](rules/graphs-plots.md) -- Axes, plots, parametric curves, BarChart
 - [rules/matrices-linalg.md](rules/matrices-linalg.md) -- Matrix, linear transformations
 - [rules/decorations.md](rules/decorations.md) -- SurroundingRectangle, Brace, Arrow annotations
+- [rules/presenter-character.md](rules/presenter-character.md) -- the robot arm presenter: speech bubbles, laser pointer, when to use which
 
 ### Dynamic and 3D
 - [rules/updaters-trackers.md](rules/updaters-trackers.md) -- ValueTracker, add_updater, always_redraw

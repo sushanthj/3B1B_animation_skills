@@ -8,7 +8,7 @@ When asked to create mathematical animations or explainer videos, read `skill/SK
 ## Key Paths
 
 - `skill/SKILL.md` — start here: 12 gotchas, rule index, quick start
-- `skill/rules/` — 24 rule files (animations, equations, visual design, production quality, etc.)
+- `skill/rules/` — 26 rule files (animations, equations, visual design, production quality, etc.)
 - `skill/templates/` — starter scene templates (style.py, equation and paper explainers)
 - `skill/scripts/safe_manim.py` — crash-prevention wrappers for common Manim pitfalls
 
