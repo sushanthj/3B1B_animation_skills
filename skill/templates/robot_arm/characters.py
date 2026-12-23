@@ -21,6 +21,8 @@ speak / point_at / look_at / rest / nod / hush return animations. Play at most o
 speak(..., at=...) to do both), and not together with moving the arm itself; other mobjects can animate alongside.
 The bubble wraps its text, keeps inside the frame and off the dot, and moves with the arm: keep words short, leave room
 above the arm, and don't put your own text there. Aim the dot beside or just under text, not on it.
+The shoulder leans by itself. When the brief gives a shoulder angle, someone posed the arm by hand: pass shoulder=... to
+speak(at=), point_at, look_at, aim or follow to hold it there (degrees, -90 is straight up).
 Things that pass low and close over its base make the elbow flip sides, so don't follow() those. To place or resize it
 use stand_at(), shift(), scale() and set_z_index(); arm.aim(target) changes it at once, without animating. arm.tip is
 where the laser comes out. The drawing mirrors web/js/canvas/characters.js and shares its measurements (arm.json).
@@ -157,9 +159,9 @@ class Arm(VGroup):
         return self
 
     # ---- states: link directions, laser (0..1) and where its dot is, bubble (0..1) and where its centre is
-    def _posed(self, s: dict, target=None, laser: bool = False) -> dict:
+    def _posed(self, s: dict, target=None, laser: bool = False, shoulder: float | None = None) -> dict:
         t = None if target is None else self._local(target)
-        a1, a2 = pose(t, face_left=bool(self.frame.get_center()[0] > 0))
+        a1, a2 = pose(t, bool(self.frame.get_center()[0] > 0), shoulder)
         dot = t if laser and t else joints(a1, a2)["lens"]
         return self._placed({**s, "a1": a1, "a2": a2, "light": float(laser and t is not None), "dx": dot[0], "dy": dot[1]})
 
@@ -175,29 +177,29 @@ class Arm(VGroup):
         return {**s, "bx": bx, "by": by}
 
     # ---- animations
-    def speak(self, text: str, at=None, laser: bool = True, **kw) -> Animation:
+    def speak(self, text: str, at=None, laser: bool = True, shoulder: float | None = None, **kw) -> Animation:
         """Say `text` in a bubble; with `at`, point the laser there as well (laser=False: only look there)."""
         def change(s):
             if at is None:
                 return self._placed(s)
             self.aimed = True
-            return self._posed(s, at, laser)
+            return self._posed(s, at, laser, shoulder)
         return _Speak(self, text, change, **kw)
 
     def hush(self, **kw) -> Animation:
         kw.setdefault("run_time", 0.3)
         return _To(self, lambda s: {**s, "voice": 0.0}, **kw)
 
-    def point_at(self, target, **kw) -> Animation:
+    def point_at(self, target, shoulder: float | None = None, **kw) -> Animation:
         def change(s):
             self.aimed = True
-            return self._posed(s, target, True)
+            return self._posed(s, target, True, shoulder)
         return _To(self, change, **kw)
 
-    def look_at(self, target, **kw) -> Animation:
+    def look_at(self, target, shoulder: float | None = None, **kw) -> Animation:
         def change(s):
             self.aimed = True
-            return self._posed(s, target, False)
+            return self._posed(s, target, False, shoulder)
         return _To(self, change, **kw)
 
     def rest(self, **kw) -> Animation:
@@ -211,18 +213,18 @@ class Arm(VGroup):
         return _Nod(self, lambda s: s, **kw)
 
     # ---- at once
-    def aim(self, target=None, laser: bool = True) -> Arm:
+    def aim(self, target=None, laser: bool = True, shoulder: float | None = None) -> Arm:
         """Point at `target` right away (None: rest)."""
         self.aimed = target is not None
-        self._draw(self._posed(self.state, target, laser))
+        self._draw(self._posed(self.state, target, laser, shoulder))
         return self
 
-    def follow(self, target, laser: bool = True) -> Arm:
+    def follow(self, target, laser: bool = True, shoulder: float | None = None) -> Arm:
         """Keep the laser on a mobject, or on the point a function returns, while other things animate."""
         self.unfollow()
-        self._follow = lambda m: m.aim(target, laser)
+        self._follow = lambda m: m.aim(target, laser, shoulder)
         self.add_updater(self._follow)
-        return self.aim(target, laser)
+        return self.aim(target, laser, shoulder)
 
     def unfollow(self) -> Arm:
         if self._follow:

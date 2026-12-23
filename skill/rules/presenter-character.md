@@ -47,6 +47,9 @@ class Demo(Scene):
 | `follow(f)` / `unfollow()` | Track something that moves while other things animate (`laser=False` to only look) |
 | `hush()`, `rest()`, `nod()` | Close the bubble; back to rest; a nod |
 
+The shoulder leans by itself. If the arm was posed by hand (the brief gives `shoulder=-120`), pass `shoulder=-120` to
+`speak(at=)`, `point_at`, `look_at` or `follow` to keep that pose; -90 is straight up.
+
 All but `follow`/`unfollow` return animations. Play **one per arm** in each `play()`; other mobjects can animate alongside.
 
 ## Speak or point?

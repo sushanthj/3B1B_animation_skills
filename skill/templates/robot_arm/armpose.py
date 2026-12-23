@@ -16,10 +16,10 @@ def unit(a: float) -> tuple[float, float]:
     return math.cos(math.radians(a)), math.sin(math.radians(a))
 
 
-def pose(target: tuple[float, float] | None, face_left: bool = False) -> tuple[float, float]:
+def pose(target: tuple[float, float] | None, face_left: bool = False, shoulder: float | None = None) -> tuple[float, float]:
     """Directions of the two links in degrees (0 = right, -90 = up; y grows downwards) for a target in the arm's own
     coordinates. Without a target the arm rests. With one, the shoulder leans part of the way towards it and the
-    forearm, and so the laser, points straight at it."""
+    forearm, and so the laser, points straight at it. `shoulder` (degrees) holds the first link at an angle of your own."""
     R = RIG
     if target is None:
         a, b = R["rest"]
@@ -28,7 +28,7 @@ def pose(target: tuple[float, float] | None, face_left: bool = False) -> tuple[f
     dx, dy = target[0] - bx, target[1] - by
     d = math.hypot(dx, dy) or 1e-6
     ang = math.degrees(math.atan2(dy, dx))
-    a1 = -90 + max(-R["lean"]["max"], min(R["lean"]["max"], wrap(ang + 90))) * R["lean"]["share"]
+    a1 = -90 + max(-R["lean"]["max"], min(R["lean"]["max"], wrap(ang + 90))) * R["lean"]["share"] if shoulder is None else shoulder
     # Keep the elbow far enough from the target for the forearm and the laser to fit in between.
     need = R["l2"] + R["laser"]["len"] + R["clear"]
     c = (R["l1"] ** 2 + d * d - need * need) / (2 * R["l1"] * d)
