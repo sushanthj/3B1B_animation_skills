@@ -55,6 +55,8 @@ line = Line(start=LEFT, end=RIGHT, color=YELLOW)
 # Arrow: line with tip. buff = gap between tip and endpoint (0 = touching).
 arrow = Arrow(start=LEFT, end=RIGHT, buff=0)
 # Text: rendered with Pango (system fonts, no LaTeX needed).
+# Sketch Animator jobs: the user's font is already the default, so don't pass font= or call set_default.
+# Anywhere else, Text.set_default(font="CMU Serif") gives 3Blue1Brown's look and matches the LaTeX.
 text = Text("Hello", font_size=48, color=WHITE)
 # MathTex: rendered with LaTeX. Use raw strings so backslashes pass through.
 math = MathTex(r"E = mc^2")  # see equations.md for details

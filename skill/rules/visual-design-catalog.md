@@ -252,10 +252,10 @@ interp.next_to(dot_product_eq, RIGHT, buff=0.3)
 
 ### 22. Section Title Card
 
-Clean transition: single centered title on pure black background, white serif text. Zero visual complexity signals "new topic." Hold for 2 seconds, then fade out.
+Clean transition: single centered title on pure black background, white text. Zero visual complexity signals "new topic." Hold for 2 seconds, then fade out.
 
 ```python
-title = Text("Superposition", font="serif", font_size=56)
+title = Text("Superposition", font_size=56)
 title.move_to(ORIGIN)
 self.play(Write(title)); self.wait(2); self.play(FadeOut(title))
 ```

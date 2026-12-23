@@ -16,5 +16,5 @@
  "colors": {"link": "#F5922F", "linkDark": "#D9741A", "joint": "#4A5468", "pin": "#C9D2DC", "plate": "#5B6680", "column": "#4A5468", "dot": "#FF2E4D", "core": "#FFFFFF", "bubble": "#FFF3DC", "ink": "#1C1C1C"},
  "laser": {"len": 56, "block": 32, "w": 40, "notch": 11, "deep": 12},
  "dot": {"glow": [[20, 0.16], [13, 0.34], [8, 1]], "core": 3.5},
- "bubble": {"size": 30, "line": 1.24, "wrap": 300, "padX": 20, "padY": 13, "radius": 16, "gap": 44, "back": 0.35, "tail": 12, "clear": 34}
+ "bubble": {"size": 28, "line": 1.24, "wrap": 300, "padX": 20, "padY": 13, "radius": 16, "gap": 44, "back": 0.35, "tail": 12, "clear": 34}
 }

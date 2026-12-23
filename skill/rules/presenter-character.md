@@ -13,9 +13,9 @@ Use it when the brief, a sketch or the user asks for a presenter, a character or
 
 ## Getting it
 
-- **Sketch Animator jobs**: `characters.py`, `armpose.py` and `arm.json` are already in the job folder. Use those and
-  don't edit them; they match what the user saw in the sketch editor.
-- **Anywhere else**: copy the three files from [../templates/robot_arm/](../templates/robot_arm/) next to your scene file.
+- **Sketch Animator jobs**: `characters.py`, `armpose.py`, `arm.json` and the bubble's font are already in the job folder.
+  Use those and don't edit them; they match what the user saw in the sketch editor.
+- **Anywhere else**: copy the four files from [../templates/robot_arm/](../templates/robot_arm/) next to your scene file.
 
 ```python
 import pathlib
@@ -65,6 +65,7 @@ All but `follow`/`unfollow` return animations. Play **one per arm** in each `pla
 - Leave room above it for the bubble. The bubble wraps, stays in the frame and keeps off the dot, but it does not know
   about your other mobjects: look at a frame of each line it says.
 - One short sentence per bubble (under about 50 characters). Hold it for at least 1.5 s, longer for two lines.
+- The bubble has its own lively font, Playpen Sans (`PlaypenSans.ttf`, SIL Open Font License). Other text doesn't use it.
 - Don't repeat its words in a caption. The bubble **is** the caption.
 - Let it be still while the main thing moves, or only follow it. A gesture competes with the animation.
 - Don't `follow()` things that pass low and close over its base: the elbow has to flip sides.

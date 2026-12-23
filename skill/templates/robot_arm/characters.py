@@ -31,12 +31,16 @@ from __future__ import annotations
 
 import math
 import textwrap
+from pathlib import Path
 
+import manimpango
 import numpy as np
 from armpose import RIG, bubble_at, joints, pose, unit, wrap  # the file next to this one in the job folder
-from manim import BOLD, Animation, Mobject, RoundedRectangle, Text, VGroup, VMobject, config, smooth
+from manim import Animation, Mobject, RoundedRectangle, Text, VGroup, VMobject, config, smooth
 
-FONT = "DejaVu Sans"  # in every Manim image; elsewhere Pango falls back to what there is
+# What the arm says is in Playpen Sans, a light, lively hand: the font file is next to this one.
+_FONT_FILE = Path(__file__).resolve().parent / "PlaypenSans.ttf"
+FONT = "Playpen Sans" if _FONT_FILE.exists() and manimpango.register_font(str(_FONT_FILE)) else "DejaVu Sans"
 
 
 def _mix(a: dict, b: dict, t: float) -> dict:
@@ -236,12 +240,12 @@ class Arm(VGroup):
     def _bubble(self, text: str) -> VGroup:
         """A bubble's box, tail and words, at the size the arm is now."""
         B, C, k = RIG["bubble"], RIG["colors"], self.unit_size
-        size = B["size"] * k * 0.73 / Text("H", font=FONT, weight=BOLD).height  # capitals as tall as in the sketch
+        size = B["size"] * k * 0.764 / Text("H", font=FONT).height  # capitals as tall as in the sketch
         lines = []
         for para in (text.strip() or "…").split("\n"):
-            wide = Text(para or " ", font=FONT, weight=BOLD).width * size / k
+            wide = Text(para or " ", font=FONT).width * size / k
             lines += textwrap.wrap(para, max(4, int(len(para) * B["wrap"] / wide))) if wide > B["wrap"] else [para]
-        words = Text("\n".join(lines), font=FONT, color=C["ink"], weight=BOLD, line_spacing=0.75).scale(size)
+        words = Text("\n".join(lines), font=FONT, color=C["ink"], line_spacing=0.75).scale(size)
         w, h = max(words.width / k, B["size"] * 1.6) + 2 * B["padX"], len(lines) * B["size"] * B["line"] + 2 * B["padY"]
         box = RoundedRectangle(width=w * k, height=max(h * k, words.height + 1.4 * B["padY"] * k), corner_radius=B["radius"] * k,
                                stroke_width=0).set_fill(C["bubble"], 1)
