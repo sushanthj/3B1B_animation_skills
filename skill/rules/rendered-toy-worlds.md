@@ -146,6 +146,43 @@ Manim container has no cv2, so precompute every projection the scene needs (e.g.
 - **Diagrams of a pipeline are mermaid, not video.** The architecture video (encoder, query token, decoder) was
   replaced by two flowcharts in the post after "the arrows in the video are so shoddy": a static flow with no
   timing or geometry has nothing to animate.
+- **Every model sees every frame.** 160 frames forced one model onto every 2nd frame and another onto a lower
+  resolution, and the numbers stopped being comparable. 80 frames at native resolution fit all four; halve the clip
+  and double the velocities rather than subsample per model.
+- **One score sheet, one definition per metric** (`realmodels/score_all.py`): the same AbsRel, the same placement,
+  and for point tracks "distance outside the ball", max(0, |p - c| - R), so a surface point scores 0 and a model is
+  not penalised for answering the front of the ball. Give dense models a fair track: a 2D tracker (CoTracker3) or
+  their own track head, lifted with their own depth / intrinsics / camera. Lift in the model's units and let the one
+  placement apply the scale; scaling twice squared VGGT's 6.85 into 40-unit errors that looked like a finding.
+- **The 2D tracker is part of the result.** CoTracker3 lost the far ball behind the pillar and never re-acquired it
+  on the fixed-camera clip but tracked both balls to 2 px on the moving-camera clip; VGGT's track head held static
+  points to 0.5 px but never moved off a rolling ball (a static-scene model), and lost even static points on the
+  dolly clip where its camera also failed. Before calling a head broken, check the call: query order is (x, y),
+  the heads already run in fp32 inside VGGT's forward, and a swapped-coordinate run separates 'wrong pixel' from
+  'cannot track'. Report the tracker's failures as the pipeline's failures: that is what a user of a dense model gets.
+- **Nothing may pass through anything.** Check the lanes against every static primitive before rendering (ball centre
+  to pillar back face > R, to every post > R + r): a blue ball that clipped the pillar's back face and a yellow one
+  that rolled through a post survived nine passes until a viewer saw it in a still. Put the posts behind the lanes.
+- **Render high, feed the models soft.** The renders are 768 x 432 for the video (2x supersampled; ~10 min for 80
+  frames, three views each); the models get the same frames shrunk 2x by area average (`FRAME_W x FRAME_H` in
+  world.py, `export_frames.py`). Point4D is sensitive to sharpness: on the sharp 768 renders its second chunk
+  drifted 4.25 (its own bilinear shrink to 518), 1.37 on an antialiased 518 x 294, 0.13 on the soft 384 x 216;
+  the three dense models did not care. Give every model the same pictures, say which, and report the sensitivity
+  as a finding (`realmodels/scenB/sharpness_test/`).
+- **Place a query model with a trimmed fit.** Point4D's frame-0 placement (Umeyama on its static queries against the
+  g-buffer) was pulled to scale 14 instead of 25 by a handful of wild answers (one at depth 15 for a true 4.2), and
+  the whole clip then read as 0.85 off. Keep the closest 85 % for two rounds, as the model's own chunk alignment
+  does, and print the median residual next to the mean so an outlier-driven fit is visible.
+- **Labels must match what is on screen.** A ball whose edge still shows past the pillar was labelled "hidden"
+  (the score's centre-visibility); the on-screen label now has three states (visible / partly hidden / hidden,
+  from the ball's pixel count in the g-buffer) while the score sheet keeps the centre definition and says so.
+- **Two clips, one thing changed.** A fixed camera and the same balls with a dolly: the dense models then separate on
+  the camera path (1.04x, 0.81x, 0.27x), the query model on its chunk seam (static drift 0.15 vs 0.95).
+- **Measure latency in the same run** (`torch.cuda.synchronize()` around the call; store `seconds` and `peak_gb` in
+  the output npz) and report what you measured even when it contradicts the paper's pitch: the query model was the
+  slowest here (14 s vs 5-7 s) because its encoder is the dense backbone run once per chunk.
+- **Short burned-in labels, large font.** A 17 px caption on a 1952 px strip is 6 px on the page; a downscaled
+  top-down pair made its labels unreadable. One or two words at 38-60 px, and the explanation in the figcaption.
 - **What fits a 16 GB card**: DA3 nested-giant 160 frames at process_res 280 (11.1 GB); VGGT-1B 80 frames at
   518 x 294 (14.1 GB); Point4D 160 frames as 4 chunks of 48 (11.8 GB, bf16 backbone).
 
