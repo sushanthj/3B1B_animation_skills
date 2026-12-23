@@ -276,17 +276,17 @@ class Arm(VGroup):
                 return [(c[0] + w / 2 * math.cos(t), c[1] + w / 2 * math.sin(t)) for t in np.linspace(start, start + math.pi, 15)]
             return cap(q, a - math.pi / 2) + cap(p, a + math.pi / 2)
 
-        w, z, body, n, dot = L["w"] / 2, L["nozzle"] / 2, L["body"], L["len"] - L["tip"], (s["dx"], s["dy"])
-        glass = [at(n, -z), at(L["len"], -z), at(L["len"], z), at(n, z)]
+        # The end is one flat block in the arm's colour, with a notch where the laser comes out (red while it is on).
+        h, z, n, start, end, dot = L["w"] / 2, L["notch"] / 2, L["len"] - L["deep"], L["len"] - L["block"], L["len"], (s["dx"], s["dy"])
+        block = [at(start, -h), at(end, -h), at(end, -z), at(n, -z), at(n, z), at(end, z), at(end, h), at(start, h)]
+        lit = [at(n - 1, -z - 1), at(end, -z - 1), at(end, z + 1), at(n - 1, z + 1)]
         return [
             (R["plate"], C["plate"], 1.0),
             (R["column"], C["column"], 1.0),
             (bar(base, elbow, R["w1"]), C["link"], 1.0),
-            (bar(elbow, wrist, R["w2"]), C["linkDark"], 1.0),
-            ([at(-L["back"], -w), at(body, -w), at(body, w), at(-L["back"], w)], C["laser"], 1.0),
-            ([at(body, -w), at(n, -z), at(n, z), at(body, w)], C["nozzle"], 1.0),
-            (glass, C["tipOff"], 1.0),
-            (glass, C["tipOn"], s["light"]),
+            (bar(elbow, at(start, 0), R["w2"]), C["linkDark"], 1.0),
+            (lit, C["dot"], s["light"]),
+            (block, C["linkDark"], 1.0),
             (disc(elbow, J["elbow"]), C["joint"], 1.0),
             (disc(elbow, J["elbow"] * J["pin"]), C["pin"], 1.0),
             (disc(base, J["shoulder"]), C["joint"], 1.0),
@@ -314,7 +314,7 @@ class Arm(VGroup):
         foot = max(s["bx"] - room, min(s["bx"] + room, g["lens"][0]))
         below = g["lens"][1] > s["by"]  # the tail leaves the side facing the laser
         edge = s["by"] + (h / 2 - 1 if below else 1 - h / 2)
-        end = (g["lens"][0] + u[0] * 6, g["lens"][1] + u[1] * 6 + (-14 if below else 14))
+        end = (g["lens"][0] - u[0] * 8, g["lens"][1] - u[1] * 8 + (-26 if below else 26))
         corners = [self.spot(*p) for p in ((foot - B["tail"], edge), (foot + B["tail"], edge), end)]
         tail.set_points_as_corners([*corners, corners[0]])
         box.set_fill(opacity=s["voice"])
